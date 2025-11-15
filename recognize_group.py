@@ -10,14 +10,10 @@ THRESHOLD = 0.10
 
 with open("known_faces.pkl", "rb") as f:
     known_embeddings = pickle.load(f)
-
 print("Loaded:", list(known_embeddings.keys()))
-
 group_path = "group.jpg"
 faces = DeepFace.extract_faces(group_path, detector_backend="retinaface")
-
 print("Detected faces:", len(faces))
-
 image = cv2.imread(group_path)
 h_img, w_img = image.shape[:2]
 seen = set()
@@ -62,10 +58,7 @@ def normalize_bbox(fa, img_w, img_h):
         h = 1
     return x, y, w, h
 
-best_match_name = None
-best_match_score = -999
-best_match_box = None
-
+person_best = {}
 for data in faces:
     fa = data.get("facial_area", {})
     x, y, w, h = normalize_bbox(fa, w_img, h_img)
@@ -83,27 +76,23 @@ for data in faces:
     )[0]["embedding"]
     os.remove(temp)
     emb = np.array(embedding)
-    matched_name = None
     for name, known_emb in known_embeddings.items():
         dist = np.dot(emb, known_emb) / (np.linalg.norm(emb) * np.linalg.norm(known_emb))
-        if dist > THRESHOLD:
-            print(f"[MATCH] {name} (distance: {dist:.4f})")
-            if dist > best_match_score:
-                best_match_score = dist
-                best_match_name = name
-                best_match_box = (x, y, w, h)
-                seen.add(name)
-                matched_name = name
-print("\n---------------------")
-print("Best Match:", best_match_name)
-print("Score:", best_match_score)
-print("---------------------")
-if best_match_name and best_match_box:
-    x, y, w, h = best_match_box
+        if dist < THRESHOLD:
+            continue
+        if name not in person_best or dist > person_best[name]["score"]:
+            person_best[name] = {
+                "score": dist,
+                "box": (x, y, w, h)
+            }
+for name, info in person_best.items():
+    x, y, w, h = info["box"]
+    score = info["score"]
+    seen.add(name)
     cv2.rectangle(image, (x, y), (x + w, y + h), (0, 255, 255), 2)
     cv2.putText(
         image,
-        f"{best_match_name} ({best_match_score:.3f})",
+        f"{name} ({score:.3f})",
         (x, y - 10),
         cv2.FONT_HERSHEY_SIMPLEX,
         0.7,
@@ -115,5 +104,6 @@ print("\n---------------------")
 print("Seen:", list(seen))
 print("Missing:", list(missing))
 print("---------------------")
-cv2.imwrite("output.jpg", image)
-print("Saved labeled image as output.jpg")
+group_path = group_path.replace(".jpg", "_labeled.jpg")
+cv2.imwrite(group_path, image)
+print(f"Saved labeled image as {group_path}")
