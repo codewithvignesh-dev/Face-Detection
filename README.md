@@ -32,19 +32,19 @@ Storage | Pickle (face embeddings) |
 
 ## 📂 Project Structure
 
-project/
-│
-├── app.py
-├── embed-faces.py
-├── known_faces.pkl
-├── uploads/
-├── static/
-│   ├── output/
-│   └── reports/
-└── templates/
-    ├── base.html
-    ├── index.html
-    └── result.html
+project/  
+│  
+├── app.py  
+├── embed-faces.py  
+├── known_faces.pkl  
+├── uploads/  
+├── static/  
+│   ├── output/  
+│   └── reports/  
+└── templates/  
+    ├── base.html  
+    ├── index.html  
+    └── result.html  
 
 
 ---
@@ -70,12 +70,12 @@ pip install flask deepface opencv-python numpy
 
 Create a folder named known/:
 
-known/
-├── Person1/
-│   ├── img1.jpg
-│   └── img2.jpg
-├── Person2/
-│   └── img1.jpg
+known/  
+├── Person1/  
+│   ├── img1.jpg  
+│   └── img2.jpg  
+├── Person2/  
+│   └── img1.jpg  
 
 Then run:
 
@@ -103,21 +103,21 @@ http://127.0.0.1:5000
 ### 📷 Usage
 🔹 Upload Mode
 
-Select a group photo.
+- Select a group photo.
 
-Click Start Recognition.
+- Click Start Recognition.
 
-View labeled image and download CSV report.
+- View labeled image and download CSV report.
 
 🔹 Webcam Mode
 
-Open Webcam Capture tab.
+- Open Webcam Capture tab.
 
-Click Start Camera.
+- Click Start Camera.
 
-Capture a photo.
+- Capture a photo.
 
-Recognition runs automatically.
+- Recognition runs automatically.
 
 ---
 
@@ -151,5 +151,3 @@ All data is processed locally.
 No images or biometric data are uploaded to any third-party server.
 
 Designed for private, controlled environments only.
-
----
