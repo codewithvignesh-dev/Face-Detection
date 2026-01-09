@@ -58,11 +58,7 @@ Any violation of the terms of this license will **automatically terminate** your
 
 For commercial licensing, redistribution rights, or special permissions, contact:
 
-Author: Vigneshwaran P
-Email: codewithvignesh@gmail.com
-GitHub: https://github.com/codewithvignesh-dev
+Author: Vigneshwaran P  
+Email: codewithvignesh@gmail.com  
+GitHub: https://github.com/codewithvignesh-dev  
 
-
----
-
-## 📄 END OF LICENSE
