@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-7 mb-2">
+
+        <div class="card shadow-sm mb-5">
+            <div class="card-body text-center">
+
+                <h4 class="mb-3">Face Recognition</h4>
+                <p class="text-muted">Upload a group image or capture one using your webcam.</p>
+
+                <!-- Tabs -->
+                <ul class="nav nav-tabs mb-3" id="inputTab" role="tablist">
+                    <li class="nav-item">
+                        <button class="nav-link active" id="upload-tab" data-bs-toggle="tab" data-bs-target="#upload" type="button">
+                            📁 Upload Image
+                        </button>
+                    </li>
+                    <li class="nav-item">
+                        <button class="nav-link" id="camera-tab" data-bs-toggle="tab" data-bs-target="#camera" type="button">
+                            📷 Webcam Capture
+                        </button>
+                    </li>
+                </ul>
+
+                <div class="tab-content">
+                    <!-- Upload Tab -->
+                    <div class="tab-pane fade show active" id="upload">
+                        <form method="POST" enctype="multipart/form-data">
+                            <div class="upload-box mb-3">
+                                <input class="form-control" type="file" name="image" required>
+                            </div>
+                            <button type="submit" class="btn btn-primary w-100">
+                                🚀 Start Recognition
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Webcam Tab -->
+                    <div class="tab-pane fade mb-4" id="camera">
+                        <video id="video" width="100%" autoplay class="rounded mb-2"></video>
+                        <canvas id="canvas" class="d-none"></canvas>
+
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-outline-primary w-50" onclick="startCamera()">Start Camera</button>
+                            <button class="btn btn-success w-50" onclick="capturePhoto()">Capture</button>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<!-- Camera Script -->
+<script>
+let video = document.getElementById("video");
+let canvas = document.getElementById("canvas");
+
+function startCamera() {
+    navigator.mediaDevices.getUserMedia({ video: true })
+        .then(stream => {
+            video.srcObject = stream;
+        })
+        .catch(err => alert("Camera access denied"));
+}
+
+function capturePhoto() {
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+    let ctx = canvas.getContext("2d");
+    ctx.drawImage(video, 0, 0);
+
+    let imageData = canvas.toDataURL("image/jpeg");
+
+    fetch("/capture", {
+        method: "POST",
+        body: JSON.stringify({ image: imageData }),
+        headers: { "Content-Type": "application/json" }
+    })
+    .then(res => res.json())
+    .then(data => {
+        window.location.href = `/result/${data.filename}`;
+    })
+    .catch(err => alert("Capture failed"));
+}
+</script>
+{% endblock %}
